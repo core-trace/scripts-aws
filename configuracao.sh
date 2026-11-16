@@ -478,7 +478,22 @@ usermod -aG docker vitor
 usermod -aG docker carlos
 usermod -aG docker matheus
 
+# ============================================================
+# INSTALAR IMAGENS - DOCKERHUB
+# ============================================================
+DOCKER_HUB_REPOSITORIO="mdatvares/core-trace"
 
+for tag in node java mysql; do
+    imagem="${DOCKER_HUB_REPOSITORIO}:${tag}"
+
+    echo "Baixando imagem: $imagem"
+
+    docker pull "$imagem"
+
+    docker image inspect "$imagem" >/dev/null
+
+    echo "Imagem disponível: $imagem"
+done
 # ============================================================
 # INSTALAR MYSQL
 # ============================================================
