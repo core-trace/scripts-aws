@@ -481,59 +481,20 @@ usermod -aG docker matheus
 # ============================================================
 # INSTALAR IMAGENS - DOCKERHUB
 # ============================================================
-DOCKER_HUB_REPOSITORIO="mdatvares/core-trace"
 
-echo "Autenticação no Docker Hub necessária."
+DOCKER_HUB_REPOSITORIO="mdtavares/core-trace"
 
-(
-    if ! exec 8<>/dev/tty; then
-        echo "Execute o script em um terminal interativo."
-        exit 1
-    fi
+for tag in node java mysql; do
+    imagem="${DOCKER_HUB_REPOSITORIO}:${tag}"
 
-    read -r -p "Usuário do Docker Hub: " DOCKER_HUB_USUARIO <&8
-    read -r -s -p "Senha ou token do Docker Hub: " DOCKER_HUB_TOKEN <&8
-    echo ""
+    echo "Baixando imagem: $imagem"
 
-    if [ -z "$DOCKER_HUB_USUARIO" ] || [ -z "$DOCKER_HUB_TOKEN" ]; then
-        echo "As credenciais não podem estar vazias."
-        exit 1
-    fi
+    docker pull "$imagem"
 
-    # Configuração temporária para as credenciais
-    CONFIG_DOCKER=$(mktemp -d)
-    trap 'rm -rf -- "$CONFIG_DOCKER"' EXIT
+    docker image inspect "$imagem" >/dev/null
 
-    echo "Autenticando no Docker Hub..."
-
-    if ! printf '%s' "$DOCKER_HUB_TOKEN" | \
-        docker --config "$CONFIG_DOCKER" login \
-        -u "$DOCKER_HUB_USUARIO" --password-stdin; then
-
-        echo "Falha na autenticação do Docker Hub."
-        exit 1
-    fi
-
-    unset DOCKER_HUB_TOKEN
-
-    echo "Autenticação realizada com sucesso."
-
-    for tag in node java mysql; do
-        imagem="${DOCKER_HUB_REPOSITORIO}:${tag}"
-
-        echo "Baixando imagem: $imagem"
-
-        docker --config "$CONFIG_DOCKER" pull "$imagem"
-
-        docker image inspect "$imagem" >/dev/null
-
-        echo "Imagem disponível: $imagem"
-    done
-
-    docker --config "$CONFIG_DOCKER" logout
-)
-
-echo "Todas as imagens foram baixadas com sucesso."
+    echo "Imagem disponível: $imagem"
+done
 
 # ============================================================
 # INSTALAR MYSQL
