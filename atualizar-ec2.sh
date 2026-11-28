@@ -56,5 +56,5 @@ for variavel in BRANCH_DATABASE BRANCH_WEBSITE BRANCH_JAVA BRANCH_FILTRO BRANCH_
     fi
 done
 printf -v EXECUCAO ' bash %q' "$DESTINO"
-ssh "${SSH_OPCOES[@]}" "ubuntu@$IP" "$COMANDO$EXECUCAO"
+ssh -t "${SSH_OPCOES[@]}" "ubuntu@$IP" "$COMANDO$EXECUCAO"
 echo "Setup atualizado. Aplicações ainda não foram iniciadas automaticamente."
